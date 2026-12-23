@@ -13,7 +13,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         if ud.string(forKey: "token") != nil && ud.string(forKey: "base") != nil {
             window?.rootViewController = WebViewController()
         } else {
-            window?.rootViewController = UINavigationController(rootViewController: PairViewController())
+            window?.rootViewController = ScanPairViewController()
         }
         window?.makeKeyAndVisible()
         window?.backgroundColor = UIColor(red: 0.043, green: 0.059, blue: 0.102, alpha: 1)

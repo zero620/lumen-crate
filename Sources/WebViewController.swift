@@ -6,7 +6,6 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     private var webView: WKWebView!
     private var timer: Timer?
     private var bootstrapped = false
-    private var triedOther = false
 
     private let bg = UIColor(red: 0.043, green: 0.059, blue: 0.102, alpha: 1)
 
@@ -47,33 +46,6 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         webView.load(URLRequest(url: url))
     }
 
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        triedOther = false
-    }
-
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!,
-                 withError error: Error) {
-        tryOther()
-    }
-
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        tryOther()
-    }
-
-    private func tryOther() {
-        if triedOther { return }
-        triedOther = true
-        let ud = UserDefaults.standard
-        let base = ud.string(forKey: "base") ?? ""
-        let lan = ud.string(forKey: "lan") ?? ""
-        let wan = ud.string(forKey: "wan") ?? ""
-        let other = (base == lan) ? wan : lan
-        if !other.isEmpty && other != base {
-            ud.set(other, forKey: "base")
-            loadPage()
-        }
-    }
-
     func userContentController(_ userContentController: WKUserContentController,
                                didReceive message: WKScriptMessage) {
         guard let body = message.body as? [String: Any], let type = body["type"] as? String else { return }
@@ -86,7 +58,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             ud.removeObject(forKey: "token")
             ud.removeObject(forKey: "base")
             if let app = UIApplication.shared.delegate as? AppDelegate {
-                app.window?.rootViewController = UINavigationController(rootViewController: PairViewController())
+                app.window?.rootViewController = ScanPairViewController()
             }
         }
     }
@@ -95,10 +67,6 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         guard !Api.base.isEmpty, !Api.token.isEmpty else { return }
         Api.request("/api/state", timeout: 3) { [weak self] obj in
             guard let self = self, let obj = obj, (obj["ok"] as? Bool) == true else { return }
-            if let mob = obj["mobile"] as? [String: Any],
-               let wan = mob["wan"] as? String, !wan.isEmpty {
-                UserDefaults.standard.set(wan, forKey: "wan")
-            }
             if let events = obj["events"] as? [[String: Any]] {
                 self.handle(events: events)
             }

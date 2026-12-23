@@ -5,7 +5,7 @@ enum Api {
     static var token: String { UserDefaults.standard.string(forKey: "token") ?? "" }
 
     static func request(_ path: String, method: String = "GET",
-                        body: [String: Any]? = nil, timeout: TimeInterval = 4,
+                        body: [String: Any]? = nil, timeout: TimeInterval = 8,
                         completion: @escaping ([String: Any]?) -> Void) {
         guard let url = URL(string: base + path) else { completion(nil); return }
         var req = URLRequest(url: url)
@@ -37,7 +37,7 @@ enum Api {
     static func ping(_ baseUrl: String, completion: @escaping (Bool) -> Void) {
         guard let url = URL(string: baseUrl + "/api/ping") else { completion(false); return }
         var req = URLRequest(url: url)
-        req.timeoutInterval = 1.5
+        req.timeoutInterval = 4.0
         URLSession.shared.dataTask(with: req) { data, _, _ in
             let ok = data != nil
             DispatchQueue.main.async { completion(ok) }
